@@ -122,7 +122,7 @@ class TimeSetTest {
 
     @Test
     void minusEmptyWindowKeepsAllAttendance() {
-        // Decision 1 in CLAUDE.md: a day with no expected window means all attendance is outside it.
+        // A day with no expected window means all attendance is outside it (see README, Assumptions).
         TimeSet attendance = set("10:00-14:00");
         assertEquals(attendance, attendance.minus(TimeSet.EMPTY));
     }

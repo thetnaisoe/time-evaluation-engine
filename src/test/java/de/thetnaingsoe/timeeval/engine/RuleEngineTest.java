@@ -68,7 +68,7 @@ class RuleEngineTest {
 
         // Monday: 07-08 and 17-19 are outside the window.
         assertEquals(Map.of("ATTENDANCE", 660, "IN_WINDOW", 480, "OUTSIDE_WINDOW", 180), values.get(MONDAY));
-        // Holiday: no window, so all work is outside it (decision 1 in CLAUDE.md).
+        // Holiday: no window, so all work is outside it (see README, Assumptions).
         assertEquals(Map.of("ATTENDANCE", 240, "IN_WINDOW", 0, "OUTSIDE_WINDOW", 240), values.get(HOLIDAY));
     }
 

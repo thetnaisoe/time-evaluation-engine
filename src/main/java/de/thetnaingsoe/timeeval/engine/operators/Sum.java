@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * sum(WAGE): adds up a lower-level wage over the current period.
  * In a WEEK rule, sum(ATTENDANCE) adds the 7 days. In a MONTH rule, sum(DAILY_OT) adds the days of the month,
- * and sum(WEEKLY_OT) adds the weeks whose Sunday is in the month (decision 5 in CLAUDE.md).
+ * and sum(WEEKLY_OT) adds the weeks whose Sunday is in the month (see README, Assumptions).
  */
 public final class Sum implements Operator {
 

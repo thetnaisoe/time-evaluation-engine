@@ -83,7 +83,7 @@ public final class ExpressionBuilder {
         return wageLevel;
     }
 
-    /** Using another wage's value directly: it must be at the same level and defined above (decision 2). */
+    /** Using another wage's value directly: it must be at the same level and defined above (see README, Trade-offs). */
     private MinutesExpression wageReference(String wage, Level wageLevel) {
         if (wageLevel.compareTo(level) > 0) {
             throw new IllegalArgumentException(wage + " is a " + wageLevel + " wage, so a " + level + " rule cannot use it");

@@ -56,7 +56,7 @@ public final class RuleLoader {
             }
         }
 
-        // Pass 2: build the formulas. Same-level wages must be defined above (decision 2 in CLAUDE.md).
+        // Pass 2: build the formulas. Same-level wages must be defined above (see README, Trade-offs).
         List<Rule> rules = new ArrayList<>();
         Set<String> wagesAbove = new HashSet<>();
         for (WageEntry entry : file.wages()) {

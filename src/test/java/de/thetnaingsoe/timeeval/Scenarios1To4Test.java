@@ -57,7 +57,7 @@ class Scenarios1To4Test {
 
     @Test
     void dailyOvertimeOnADayWithNothingExpected() {
-        // Decision 1 in CLAUDE.md: nothing was expected on Sunday, so all 4h are overtime.
+        // Nothing was expected on Sunday, so all 4h are overtime (see README, Assumptions).
         assertEquals(240, minutes("DAILY_OT", "2026-03-29"));
     }
 
@@ -85,7 +85,7 @@ class Scenarios1To4Test {
 
     @Test
     void outsideWindowOnADayWithoutAWindow() {
-        // Decision 1 in CLAUDE.md: no window on Sunday, so all 4h are outside it.
+        // No window on Sunday, so all 4h are outside it (see README, Assumptions).
         assertEquals(240, minutes("OUTSIDE_WINDOW", "2026-03-29"));
     }
 

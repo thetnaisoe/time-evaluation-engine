@@ -65,7 +65,7 @@ public final class InputLoader {
             }
         }
 
-        // 3. Attendance must belong to a day we know about (decision 4 in CLAUDE.md).
+        // 3. Attendance must belong to a day we know about (see README, Assumptions).
         for (LocalDate date : attendanceByDate.keySet()) {
             if (!days.containsKey(date)) {
                 throw error(date, "there is attendance but no day information for this date");
@@ -75,7 +75,7 @@ public final class InputLoader {
     }
 
     private static Day toDay(LocalDate date, DayEntry entry, List<Interval> attendance) {
-        // The weekday is optional. If given, it must match the date (decision 4 in CLAUDE.md).
+        // The weekday is optional. If given, it must match the date (see README, Assumptions).
         if (entry.weekday() != null) {
             DayOfWeek given = parseWeekday(date, entry.weekday());
             if (given != date.getDayOfWeek()) {
@@ -83,7 +83,7 @@ public final class InputLoader {
             }
         }
 
-        // Required, so a forgotten value is an error instead of a silent 0 (decision 1 in CLAUDE.md).
+        // Required, so a forgotten value is an error instead of a silent 0 (see README, Assumptions).
         if (entry.expectedMinutes() == null) {
             throw error(date, "expectedMinutes is missing (use 0 on days off)");
         }
@@ -92,7 +92,7 @@ public final class InputLoader {
             throw error(date, "expectedMinutes must be between 0 and 1440, but is " + expectedMinutes);
         }
 
-        // No window on a day off means an empty window (decision 1 in CLAUDE.md).
+        // No window on a day off means an empty window (see README, Assumptions).
         TimeSet expectedWindow = entry.expectedWindow() == null
                 ? TimeSet.EMPTY
                 : TimeSet.of(parseInterval(date, entry.expectedWindow().start(), entry.expectedWindow().end()));

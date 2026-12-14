@@ -44,7 +44,7 @@ public final class Evaluator {
             weekWages.put(monday, scope.wages());
         });
 
-        // 3. MONTH rules. A day counts in its own month; a week counts in the month of its Sunday (decision 5).
+        // 3. MONTH rules. A day counts in its own month; a week counts in the month of its Sunday (see README, Assumptions).
         Map<YearMonth, List<Map<String, Integer>>> daysByMonth = new TreeMap<>();
         dayWages.forEach((date, wages) -> daysByMonth.computeIfAbsent(YearMonth.from(date), m -> new ArrayList<>()).add(wages));
 

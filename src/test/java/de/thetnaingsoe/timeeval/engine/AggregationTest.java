@@ -12,7 +12,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** WEEK and MONTH rules: sum() over periods, the month boundary (decision 5), and level mistakes. */
+/** WEEK and MONTH rules: sum() over periods, the month boundary (see README, Assumptions), and level mistakes. */
 class AggregationTest {
 
     /**
@@ -82,7 +82,7 @@ class AggregationTest {
         assertEquals(120, values.get("MONTH_FROM_DAYS 2026-11"));
         assertEquals(360, values.get("MONTH_FROM_DAYS 2026-12"));
 
-        // The week ends on Sunday 2026-12-06, so the whole week is booked to December (decision 5).
+        // The week ends on Sunday 2026-12-06, so the whole week is booked to December (see README, Assumptions).
         assertEquals(0, values.get("MONTH_FROM_WEEKS 2026-11"));
         assertEquals(480, values.get("MONTH_FROM_WEEKS 2026-12"));
     }
@@ -111,7 +111,7 @@ class AggregationTest {
 
     @Test
     void lowerLevelWageCanBeDefinedAnywhereInTheFile() throws IOException {
-        // Decision 2: same-level wages must be above, but lower-level wages can be anywhere.
+        // Same-level wages must be defined above, but lower-level wages can be anywhere in the file.
         Map<String, Integer> values = run(WEEK_ACROSS_MONTHS, """
                 wages:
                   - name: WEEK_ATTENDANCE
