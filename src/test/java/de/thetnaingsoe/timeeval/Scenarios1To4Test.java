@@ -1,0 +1,72 @@
+package de.thetnaingsoe.timeeval;
+
+import de.thetnaingsoe.timeeval.engine.Evaluator;
+import de.thetnaingsoe.timeeval.engine.RuleLoader;
+import de.thetnaingsoe.timeeval.engine.WageResult;
+import de.thetnaingsoe.timeeval.input.InputLoader;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+/**
+ * Scenarios 1-4 of the spec, run end to end on the example files:
+ * examples/rules-scenarios-1-4.yaml on examples/input-scenarios-1-4.yaml. No rules are written in Java.
+ */
+class Scenarios1To4Test {
+
+    private static List<WageResult> results;
+
+    @BeforeAll
+    static void evaluateExampleFiles() throws IOException {
+        results = Evaluator.evaluate(
+                RuleLoader.load(Path.of("examples/rules-scenarios-1-4.yaml")),
+                InputLoader.load(Path.of("examples/input-scenarios-1-4.yaml")));
+    }
+
+    // --- Scenario 1: attendance duration ---
+
+    @Test
+    void attendanceSkipsTheGapBetweenIntervals() {
+        // 08:00-12:00 (4h) + 12:30-17:00 (4.5h) = 8.5h; the 30-minute lunch gap is not counted
+        assertEquals(510, minutes("ATTENDANCE", "2026-03-23"));
+    }
+
+    @Test
+    void attendanceIsZeroWithoutWork() {
+        assertEquals(0, minutes("ATTENDANCE", "2026-03-28"));
+    }
+
+    // --- Scenario 2: daily overtime ---
+
+    @Test
+    void dailyOvertimeIsAttendanceAboveExpected() {
+        assertEquals(30, minutes("DAILY_OT", "2026-03-23"));  // 8.5h worked, 8h expected
+        assertEquals(210, minutes("DAILY_OT", "2026-03-27")); // 11.5h worked, 8h expected
+    }
+
+    @Test
+    void dailyOvertimeIsNeverBelowZero() {
+        assertEquals(0, minutes("DAILY_OT", "2026-03-24"));   // only 7h worked
+        assertEquals(0, minutes("DAILY_OT", "2026-03-30"));   // exactly 8h worked
+    }
+
+    @Test
+    void dailyOvertimeOnADayWithNothingExpected() {
+        // Decision 1 in CLAUDE.md: nothing was expected on Sunday, so all 4h are overtime.
+        assertEquals(240, minutes("DAILY_OT", "2026-03-29"));
+    }
+
+    /** The value of one wage on one day. */
+    private static int minutes(String wage, String date) {
+        return results.stream()
+                .filter(result -> result.wage().equals(wage) && result.period().equals(date))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("No result for " + wage + " on " + date))
+                .minutes();
+    }
+}

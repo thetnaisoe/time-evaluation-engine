@@ -1,0 +1,56 @@
+# Input for scenarios 1-4: two weeks, Mon 2026-03-23 to Sun 2026-04-05.
+# Workdays: 8h expected within 08:00-17:00. Weekends and holidays: nothing expected (0 minutes, no window).
+# Each day is chosen to test one thing; see the comments in the attendance list.
+# Format: see input-example-a.yaml.
+
+days:
+  # Week 1
+  - { date: 2026-03-23, weekday: MONDAY,    expectedMinutes: 480, expectedWindow: { start: "08:00", end: "17:00" } }
+  - { date: 2026-03-24, weekday: TUESDAY,   expectedMinutes: 480, expectedWindow: { start: "08:00", end: "17:00" } }
+  - { date: 2026-03-25, weekday: WEDNESDAY, expectedMinutes: 480, expectedWindow: { start: "08:00", end: "17:00" } }
+  - { date: 2026-03-26, weekday: THURSDAY,  expectedMinutes: 480, expectedWindow: { start: "08:00", end: "17:00" } }
+  - { date: 2026-03-27, weekday: FRIDAY,    expectedMinutes: 480, expectedWindow: { start: "08:00", end: "17:00" } }
+  - { date: 2026-03-28, weekday: SATURDAY,  expectedMinutes: 0 }
+  - { date: 2026-03-29, weekday: SUNDAY,    expectedMinutes: 0 }
+  # Week 2 (Easter)
+  - { date: 2026-03-30, weekday: MONDAY,    expectedMinutes: 480, expectedWindow: { start: "08:00", end: "17:00" } }
+  - { date: 2026-03-31, weekday: TUESDAY,   expectedMinutes: 480, expectedWindow: { start: "08:00", end: "17:00" } }
+  - { date: 2026-04-01, weekday: WEDNESDAY, expectedMinutes: 480, expectedWindow: { start: "08:00", end: "17:00" } }
+  - { date: 2026-04-02, weekday: THURSDAY,  expectedMinutes: 480, expectedWindow: { start: "08:00", end: "17:00" } }
+  - { date: 2026-04-03, weekday: FRIDAY,    holiday: true, expectedMinutes: 0 }   # Good Friday
+  - { date: 2026-04-04, weekday: SATURDAY,  expectedMinutes: 0 }
+  - { date: 2026-04-05, weekday: SUNDAY,    holiday: true, expectedMinutes: 0 }   # Easter Sunday (a holiday in Brandenburg)
+
+attendance:
+  # Mon 03-23: 8.5h with a lunch gap, all inside the window
+  - { date: 2026-03-23, start: "08:00", end: "12:00" }
+  - { date: 2026-03-23, start: "12:30", end: "17:00" }
+  # Tue 03-24: only 7h, so daily overtime must be 0, not negative
+  - { date: 2026-03-24, start: "08:00", end: "12:00" }
+  - { date: 2026-03-24, start: "13:00", end: "16:00" }
+  # Wed 03-25: 9h, starts 1h before the window
+  - { date: 2026-03-25, start: "07:00", end: "12:00" }
+  - { date: 2026-03-25, start: "12:30", end: "16:30" }
+  # Thu 03-26: 9.5h, ends 2h after the window
+  - { date: 2026-03-26, start: "09:00", end: "12:00" }
+  - { date: 2026-03-26, start: "12:30", end: "19:00" }
+  # Fri 03-27: 11.5h, 1.5h before and 1.5h after the window
+  - { date: 2026-03-27, start: "06:30", end: "12:00" }
+  - { date: 2026-03-27, start: "12:30", end: "18:30" }
+  # Sat 03-28: no work
+  # Sun 03-29: 4h on a normal Sunday
+  - { date: 2026-03-29, start: "10:00", end: "14:00" }
+  # Mon-Thu 03-30 to 04-02: normal 8h days
+  - { date: 2026-03-30, start: "08:00", end: "12:00" }
+  - { date: 2026-03-30, start: "12:30", end: "16:30" }
+  - { date: 2026-03-31, start: "08:00", end: "12:00" }
+  - { date: 2026-03-31, start: "12:30", end: "16:30" }
+  - { date: 2026-04-01, start: "08:00", end: "12:00" }
+  - { date: 2026-04-01, start: "12:30", end: "16:30" }
+  - { date: 2026-04-02, start: "08:00", end: "12:00" }
+  - { date: 2026-04-02, start: "12:30", end: "16:30" }
+  # Fri 04-03: 3h on a holiday that is not a Sunday
+  - { date: 2026-04-03, start: "10:00", end: "13:00" }
+  # Sat 04-04: no work
+  # Sun 04-05: 6h on a Sunday that is also a holiday
+  - { date: 2026-04-05, start: "09:00", end: "15:00" }

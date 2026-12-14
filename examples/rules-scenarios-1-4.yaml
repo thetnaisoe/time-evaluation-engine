@@ -1,0 +1,17 @@
+# Wage rules for scenarios 1-4 of the spec. All values are minutes.
+#
+# A formula combines operators, e.g. above(ATTENDANCE, 8h). A rule can use the wages defined above it.
+# Numbers: 480 = 480 minutes, 8h = 8 hours, 30m = 30 minutes.
+
+wages:
+  # Scenario 1: attendance duration. duration() adds up the intervals; gaps between them are not counted.
+  - name: ATTENDANCE
+    level: DAY
+    formula: duration(attendance)
+
+  # Scenario 2: daily overtime = attendance above the day's expected duration, never below 0.
+  # On a day with nothing expected (weekend, holiday) all work is overtime. To count weekdays only,
+  # wrap it: onWeekdays(above(ATTENDANCE, expectedDuration), MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY)
+  - name: DAILY_OT
+    level: DAY
+    formula: above(ATTENDANCE, expectedDuration)
