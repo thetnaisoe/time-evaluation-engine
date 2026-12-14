@@ -21,6 +21,11 @@ public final class OnWeekdays implements Operator {
     }
 
     @Override
+    public boolean needsDay() {
+        return true;
+    }
+
+    @Override
     public Expression build(List<Node> args, ExpressionBuilder builder) {
         if (args.size() < 2) {
             throw new IllegalArgumentException(

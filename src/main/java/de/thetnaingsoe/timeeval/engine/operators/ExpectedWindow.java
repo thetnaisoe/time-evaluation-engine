@@ -17,6 +17,11 @@ public final class ExpectedWindow implements Operator {
     }
 
     @Override
+    public boolean needsDay() {
+        return true;
+    }
+
+    @Override
     public Expression build(List<Node> args, ExpressionBuilder builder) {
         expectArgCount(args, 0);
         return (TimeExpression) scope -> scope.day().expectedWindow();

@@ -32,3 +32,17 @@ wages:
   - name: SUNDAY_WORK
     level: DAY
     formula: notHoliday(onWeekdays(ATTENDANCE, SUNDAY))
+
+  # Weekly and monthly totals. sum() adds up a DAY wage over the week (Monday-Sunday) or over the month.
+  # A month adds up its own days; a WEEK wage would be counted in the month that contains the week's Sunday.
+  - name: WEEK_ATTENDANCE
+    level: WEEK
+    formula: sum(ATTENDANCE)
+
+  - name: MONTH_ATTENDANCE
+    level: MONTH
+    formula: sum(ATTENDANCE)
+
+  - name: MONTH_DAILY_OT
+    level: MONTH
+    formula: sum(DAILY_OT)

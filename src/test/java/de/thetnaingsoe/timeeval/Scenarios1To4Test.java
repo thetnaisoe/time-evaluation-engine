@@ -117,12 +117,32 @@ class Scenarios1To4Test {
         assertEquals(0, minutes("HOLIDAY_WORK", "2026-03-23"));
     }
 
-    /** The value of one wage on one day. */
-    private static int minutes(String wage, String date) {
+    // --- Weekly and monthly totals ---
+
+    @Test
+    void weeklyAttendance() {
+        // Week 1: 510 + 420 + 540 + 570 + 690 + 0 + 240
+        assertEquals(2970, minutes("WEEK_ATTENDANCE", "2026-03-23/2026-03-29"));
+        // Week 2: 480 + 480 + 480 + 480 + 180 + 0 + 360
+        assertEquals(2460, minutes("WEEK_ATTENDANCE", "2026-03-30/2026-04-05"));
+    }
+
+    @Test
+    void monthlyTotalsCountEachDayInItsOwnMonth() {
+        // March: week 1 (2970) plus Mon 30 and Tue 31 March (480 + 480). April: 1-5 April.
+        assertEquals(3930, minutes("MONTH_ATTENDANCE", "2026-03"));
+        assertEquals(1500, minutes("MONTH_ATTENDANCE", "2026-04"));
+        // March: 30 + 60 + 90 + 210 + 240. April: Good Friday 180 + Easter Sunday 360.
+        assertEquals(630, minutes("MONTH_DAILY_OT", "2026-03"));
+        assertEquals(540, minutes("MONTH_DAILY_OT", "2026-04"));
+    }
+
+    /** The value of one wage on one day or period. */
+    private static int minutes(String wage, String period) {
         return results.stream()
-                .filter(result -> result.wage().equals(wage) && result.period().equals(date))
+                .filter(result -> result.wage().equals(wage) && result.period().equals(period))
                 .findFirst()
-                .orElseThrow(() -> new AssertionError("No result for " + wage + " on " + date))
+                .orElseThrow(() -> new AssertionError("No result for " + wage + " in " + period))
                 .minutes();
     }
 }

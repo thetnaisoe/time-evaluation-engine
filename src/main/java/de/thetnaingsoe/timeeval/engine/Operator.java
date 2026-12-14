@@ -17,6 +17,11 @@ public interface Operator {
      */
     Expression build(List<Node> args, ExpressionBuilder builder);
 
+    /** True if the operator reads the day (attendance, weekday, holiday ...), so it only works in DAY rules. */
+    default boolean needsDay() {
+        return false;
+    }
+
     /** Helper for build(): stops with a clear message if the number of arguments is wrong. */
     default void expectArgCount(List<Node> args, int count) {
         if (args.size() != count) {

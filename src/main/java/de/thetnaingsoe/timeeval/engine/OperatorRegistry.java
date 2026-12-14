@@ -12,6 +12,7 @@ import de.thetnaingsoe.timeeval.engine.operators.OnHoliday;
 import de.thetnaingsoe.timeeval.engine.operators.OnWeekdays;
 import de.thetnaingsoe.timeeval.engine.operators.Outside;
 import de.thetnaingsoe.timeeval.engine.operators.Subtract;
+import de.thetnaingsoe.timeeval.engine.operators.Sum;
 
 import java.util.Collections;
 import java.util.Map;
@@ -45,6 +46,8 @@ public final class OperatorRegistry {
         registry.add(new OnWeekdays());
         registry.add(new OnHoliday());
         registry.add(new NotHoliday());
+        // add up a lower-level wage over a week or month
+        registry.add(new Sum());
         return registry;
     }
 

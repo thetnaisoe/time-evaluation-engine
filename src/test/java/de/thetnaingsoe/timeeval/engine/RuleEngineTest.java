@@ -115,9 +115,14 @@ class RuleEngineTest {
 
     @Test
     void rejectsWageThatIsNotDefinedAbove() {
-        String message = ruleError("A = B", "B = 30");
-        assertTrue(message.startsWith("Rule error in A: unknown name 'B'"), message);
-        assertTrue(message.endsWith("not a wage defined above this rule"), message);
+        assertEquals("Rule error in A: B is not defined above this rule; a rule can only use wages defined above it",
+                ruleError("A = B", "B = 30"));
+    }
+
+    @Test
+    void rejectsRuleThatUsesItself() {
+        assertEquals("Rule error in A: A is not defined above this rule; a rule can only use wages defined above it",
+                ruleError("A = above(A, 30)"));
     }
 
     @Test

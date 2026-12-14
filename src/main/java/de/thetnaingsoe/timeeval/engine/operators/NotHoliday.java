@@ -17,6 +17,11 @@ public final class NotHoliday implements Operator {
     }
 
     @Override
+    public boolean needsDay() {
+        return true;
+    }
+
+    @Override
     public Expression build(List<Node> args, ExpressionBuilder builder) {
         expectArgCount(args, 1);
         MinutesExpression value = builder.buildMinutes(args.get(0));
