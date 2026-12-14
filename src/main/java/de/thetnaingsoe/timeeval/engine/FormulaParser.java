@@ -7,7 +7,8 @@ import java.util.List;
  * Reads a formula such as "above(ATTENDANCE, 8h)" into a tree of {@link Node}s.
  *
  * <p>The whole grammar is one line:  node = word [ "(" node { "," node } ")" ]
- * where a word is letters, digits and "_". Spaces between parts are ignored.
+ * where a word is letters, digits, "_" and ":" (so clock times such as 22:00 are one word).
+ * Spaces between parts are ignored.
  */
 public final class FormulaParser {
 
@@ -45,13 +46,17 @@ public final class FormulaParser {
     private String readWord() {
         skipSpaces();
         int start = pos;
-        while (pos < text.length() && (Character.isLetterOrDigit(text.charAt(pos)) || text.charAt(pos) == '_')) {
+        while (pos < text.length() && isWordCharacter(text.charAt(pos))) {
             pos++;
         }
         if (start == pos) {
             throw error("expected a name or a number");
         }
         return text.substring(start, pos);
+    }
+
+    private static boolean isWordCharacter(char c) {
+        return Character.isLetterOrDigit(c) || c == '_' || c == ':';
     }
 
     /** Reads the character c if it comes next (after spaces). */

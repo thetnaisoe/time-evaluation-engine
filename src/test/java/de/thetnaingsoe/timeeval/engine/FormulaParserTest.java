@@ -22,6 +22,12 @@ class FormulaParserTest {
     }
 
     @Test
+    void readsClockTimesAsOneWord() {
+        Node expected = new Node("between", List.of(new Node("22:00", List.of()), new Node("06:00", List.of())));
+        assertEquals(expected, FormulaParser.parse("between(22:00, 06:00)"));
+    }
+
+    @Test
     void ignoresSpaces() {
         assertEquals("above(ATTENDANCE, 8h)", FormulaParser.parse("  above ( ATTENDANCE ,8h )  ").toString());
     }

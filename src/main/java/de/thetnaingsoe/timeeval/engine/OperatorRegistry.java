@@ -1,8 +1,10 @@
 package de.thetnaingsoe.timeeval.engine;
 
 import de.thetnaingsoe.timeeval.engine.operators.Above;
+import de.thetnaingsoe.timeeval.engine.operators.Add;
 import de.thetnaingsoe.timeeval.engine.operators.AtLeastZero;
 import de.thetnaingsoe.timeeval.engine.operators.Attendance;
+import de.thetnaingsoe.timeeval.engine.operators.Between;
 import de.thetnaingsoe.timeeval.engine.operators.Duration;
 import de.thetnaingsoe.timeeval.engine.operators.ExpectedDuration;
 import de.thetnaingsoe.timeeval.engine.operators.ExpectedWindow;
@@ -36,12 +38,14 @@ public final class OperatorRegistry {
         registry.add(new ExpectedWindow());
         registry.add(new Outside());
         registry.add(new Intersect());
+        registry.add(new Between());
         // give minutes
         registry.add(new Duration());
         registry.add(new ExpectedDuration());
         registry.add(new Subtract());
         registry.add(new AtLeastZero());
         registry.add(new Above());
+        registry.add(new Add());
         // keep a value on some days, 0 on the others
         registry.add(new OnWeekdays());
         registry.add(new OnHoliday());

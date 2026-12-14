@@ -42,11 +42,16 @@ public record Interval(int start, int end) {
         return String.format("%02d:%02d", minutes / 60, minutes % 60);
     }
 
-    private static int parseTime(String text) {
+    /** Reads an "HH:mm" time as minutes after midnight, e.g. "08:30" is 510. "24:00" (1440) is the end of the day. */
+    public static int parseTime(String text) {
         Matcher match = TIME.matcher(text == null ? "" : text.trim());
         if (!match.matches()) {
             throw new IllegalArgumentException("Invalid time '" + text + "', expected HH:mm such as 08:00");
         }
-        return Integer.parseInt(match.group(1)) * 60 + Integer.parseInt(match.group(2));
+        int minutes = Integer.parseInt(match.group(1)) * 60 + Integer.parseInt(match.group(2));
+        if (minutes > MINUTES_PER_DAY) {
+            throw new IllegalArgumentException("Invalid time '" + text + "', the latest time is 24:00");
+        }
+        return minutes;
     }
 }

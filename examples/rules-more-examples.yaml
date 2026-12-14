@@ -1,0 +1,40 @@
+# Rules beyond the five scenarios of the spec. They show what else can be configured without changing code.
+# Run them on input-more-examples.yaml. All values are minutes.
+
+wages:
+  - name: ATTENDANCE
+    level: DAY
+    formula: duration(attendance)
+
+  # Night work: work between 20:00 and 06:00. between() wraps around midnight within each day,
+  # so this window is 00:00-06:00 plus 20:00-24:00.
+  - name: NIGHT_WORK
+    level: DAY
+    formula: duration(intersect(attendance, between(20:00, 06:00)))
+
+  # Weekend work: Saturday and Sunday.
+  - name: WEEKEND_WORK
+    level: DAY
+    formula: onWeekdays(ATTENDANCE, SATURDAY, SUNDAY)
+
+  # Sunday and holiday work as in scenario 4, then combined into one wage with add().
+  - name: HOLIDAY_WORK
+    level: DAY
+    formula: onHoliday(ATTENDANCE)
+
+  - name: SUNDAY_WORK
+    level: DAY
+    formula: notHoliday(onWeekdays(ATTENDANCE, SUNDAY))
+
+  - name: SUNDAY_OR_HOLIDAY_WORK
+    level: DAY
+    formula: add(SUNDAY_WORK, HOLIDAY_WORK)
+
+  # Weekly totals.
+  - name: WEEK_NIGHT_WORK
+    level: WEEK
+    formula: sum(NIGHT_WORK)
+
+  - name: WEEK_SUNDAY_OR_HOLIDAY_WORK
+    level: WEEK
+    formula: sum(SUNDAY_OR_HOLIDAY_WORK)

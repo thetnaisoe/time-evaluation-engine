@@ -65,6 +65,7 @@ Wrong input or rules stop the program with one clear line that names the file, f
 | `examples/rules-scenarios-1-4.yaml` | `examples/input-scenarios-1-4.yaml` | Scenarios 1-4, plus weekly and monthly totals. Two weeks around Easter 2026; each day tests one case. |
 | `examples/rules-scenario-5.yaml` | `examples/input-example-a.yaml` | Scenario 5, the spec's Example A |
 | `examples/rules-scenario-5.yaml` | `examples/input-example-b.yaml` | Scenario 5, the spec's Example B |
+| `examples/rules-more-examples.yaml` | `examples/input-more-examples.yaml` | Beyond the spec: night work, weekend work, and two wages combined with `add`. Christmas week 2026 with shift work. |
 
 ---
 
@@ -96,6 +97,16 @@ WEEKLY_OT       WEEK  above(WEEK_OVER_40H, WEEK_DAILY_OT)   what is left, never 
 
 Both results match the spec exactly and are checked by `Scenario5Test`.
 
+### Beyond the five scenarios
+
+Other common rules are configuration too (`examples/rules-more-examples.yaml`, checked by `MoreExamplesTest`):
+
+```text
+NIGHT_WORK              DAY  duration(intersect(attendance, between(20:00, 06:00)))   between() wraps around midnight
+WEEKEND_WORK            DAY  onWeekdays(ATTENDANCE, SATURDAY, SUNDAY)
+SUNDAY_OR_HOLIDAY_WORK  DAY  add(SUNDAY_WORK, HOLIDAY_WORK)
+```
+
 ---
 
 ## Writing rules
@@ -116,6 +127,7 @@ wages:
 ```
 
 - **Formulas** combine operators, numbers and wage names. Numbers are minutes: `480`, or `8h` (hours), or `30m`.
+  Clock times such as `22:00` are only used by `between`.
 - **Using other wages:**
   - A rule can use a wage of the **same level that is defined above it**.
   - A WEEK or MONTH rule uses a lower-level wage through `sum(WAGE)`. That wage may be defined anywhere in the file.
@@ -134,8 +146,10 @@ wages:
 | `expectedWindow` | time set | the expected working window (empty on days off) | DAY |
 | `outside(t)` | time set | every minute of the day that is not in `t` | DAY |
 | `intersect(a, b)` | time set | the minutes in both `a` and `b` | DAY |
+| `between(start, end)` | time set | a fixed window, e.g. `between(06:00, 08:00)`; if `end` is before `start` it wraps around midnight: `between(22:00, 06:00)` is 00:00-06:00 plus 22:00-24:00 | DAY |
 | `duration(t)` | minutes | the length of a time set; gaps are not counted | DAY |
 | `expectedDuration` | minutes | the expected working minutes of the day | DAY |
+| `add(a, b, ...)` | minutes | `a + b + ...` | all |
 | `subtract(a, b)` | minutes | `a - b` (can be negative) | all |
 | `atLeastZero(m)` | minutes | `max(0, m)` | all |
 | `above(m, threshold)` | minutes | `max(0, m - threshold)` | all |
@@ -185,7 +199,7 @@ src/main/java/de/thetnaingsoe/timeeval/
              ExpressionBuilder       name -> number, operator or wage; checks kinds of values and levels
              Evaluator, Scope        runs DAY rules, then WEEK, then MONTH
              Operator, OperatorRegistry
-  engine/operators/                  13 operators, one small class each
+  engine/operators/                  15 operators, one small class each
   Main, Report                       command line and printout
 ```
 
@@ -273,14 +287,15 @@ Dependencies: only Jackson (YAML) at runtime and JUnit 5 for tests. The maven-sh
 - **Order-independent rules.** A topological sort in the loader would let rules be in any order; the evaluator
   would not change.
 - **More than one employee**, or different rule sets per employee group.
-- **Intervals across midnight.** The spec assumes intervals within one day.
+- **Intervals across midnight** in the input. The spec assumes intervals within one day, so a night shift is
+  entered as two intervals, one on each day (see `input-more-examples.yaml`). The loader could split them automatically.
 - **Fractional hours** in formulas (`38.5h`). Use minutes instead (`2310`).
 - **Checks for incomplete periods.** A partial week or month is evaluated with the days it has.
 - **Machine-readable output** (JSON or CSV) for other systems.
 
 ## Tests
 
-`mvn test` runs 100 tests:
+`mvn test` runs 110 tests:
 
 | Test class | What it covers |
 |------------|----------------|
@@ -291,4 +306,5 @@ Dependencies: only Jackson (YAML) at runtime and JUnit 5 for tests. The maven-sh
 | `AggregationTest` | WEEK and MONTH rules, `sum`, the month boundary, level errors |
 | `Scenarios1To4Test` | Scenarios 1-4 end to end, on the example files |
 | `Scenario5Test` | Scenario 5 with the spec's Examples A and B, in hours |
+| `MoreExamplesTest` | Night work, weekend work and `add`, on the extra example files |
 | `ReportTest`, `MainTest` | The printout, exit codes and error messages |

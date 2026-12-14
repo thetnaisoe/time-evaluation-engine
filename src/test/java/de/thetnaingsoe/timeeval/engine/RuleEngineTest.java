@@ -104,7 +104,64 @@ class RuleEngineTest {
                 "ON_HOLIDAY", 240, "NOT_HOLIDAY", 0), values.get(HOLIDAY));
     }
 
+    @Test
+    void betweenGivesAFixedWindow() throws IOException {
+        Map<String, Map<String, Integer>> values = run(
+                "EARLY = duration(intersect(attendance, between(06:00, 08:00)))");
+
+        assertEquals(Map.of("EARLY", 60), values.get(MONDAY));  // 07:00-08:00
+        assertEquals(Map.of("EARLY", 0), values.get(HOLIDAY));  // starts 10:00
+    }
+
+    @Test
+    void betweenWrapsAroundMidnight() throws IOException {
+        // between(18:00, 07:30) is 00:00-07:30 plus 18:00-24:00
+        Map<String, Map<String, Integer>> values = run(
+                "OFF_HOURS = duration(intersect(attendance, between(18:00, 07:30)))");
+
+        assertEquals(Map.of("OFF_HOURS", 90), values.get(MONDAY)); // 07:00-07:30 and 18:00-19:00
+        assertEquals(Map.of("OFF_HOURS", 0), values.get(HOLIDAY)); // 10:00-14:00
+    }
+
+    @Test
+    void betweenAtTheEdgesOfTheDay() throws IOException {
+        Map<String, Map<String, Integer>> values = run(
+                "LATE_EVENING = duration(between(22:00, 00:00))", // wraps, but 00:00-00:00 is empty: just 22:00-24:00
+                "WHOLE_DAY = duration(between(00:00, 24:00))");
+
+        assertEquals(Map.of("LATE_EVENING", 120, "WHOLE_DAY", 1440), values.get(MONDAY));
+    }
+
+    @Test
+    void addSumsTwoOrMoreValues() throws IOException {
+        Map<String, Map<String, Integer>> values = run(
+                "ATTENDANCE = duration(attendance)",
+                "EXPECTED = expectedDuration",
+                "TOTAL = add(ATTENDANCE, EXPECTED, 30m)");
+
+        assertEquals(Map.of("ATTENDANCE", 660, "EXPECTED", 480, "TOTAL", 1170), values.get(MONDAY));
+        assertEquals(Map.of("ATTENDANCE", 240, "EXPECTED", 0, "TOTAL", 270), values.get(HOLIDAY));
+    }
+
     // --- mistakes in the rule file are found when it is loaded ---
+
+    @Test
+    void rejectsBadBetween() {
+        assertEquals("Rule error in X: between needs 2 argument(s) but got 1",
+                ruleError("X = duration(between(22:00))"));
+        assertEquals("Rule error in X: Invalid time '22h', expected HH:mm such as 08:00",
+                ruleError("X = duration(between(22h, 06:00))"));
+        assertEquals("Rule error in X: between needs two different times, but got 08:00 twice",
+                ruleError("X = duration(between(08:00, 08:00))"));
+        assertEquals("Rule error in X: Invalid time '25:00', the latest time is 24:00",
+                ruleError("X = duration(between(22:00, 25:00))"));
+    }
+
+    @Test
+    void rejectsAddWithOneValue() {
+        assertEquals("Rule error in X: add needs at least 2 values but got 1, e.g. add(SUNDAY_WORK, HOLIDAY_WORK)",
+                ruleError("X = add(30)"));
+    }
 
     @Test
     void rejectsUnknownName() {
