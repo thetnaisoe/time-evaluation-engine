@@ -1,0 +1,32 @@
+# Spec scenario 5, Example B: Mon-Sun 9, 9, 8, 8, 8, 4, 0 hours = 46 hours.
+# Expected: 2h daily overtime and 4h weekly overtime remaining.
+# Format: see input-example-a.yaml.
+
+days:
+  - { date: 2026-12-07, weekday: MONDAY,    expectedMinutes: 480, expectedWindow: { start: "08:00", end: "17:00" } }
+  - { date: 2026-12-08, weekday: TUESDAY,   expectedMinutes: 480, expectedWindow: { start: "08:00", end: "17:00" } }
+  - { date: 2026-12-09, weekday: WEDNESDAY, expectedMinutes: 480, expectedWindow: { start: "08:00", end: "17:00" } }
+  - { date: 2026-12-10, weekday: THURSDAY,  expectedMinutes: 480, expectedWindow: { start: "08:00", end: "17:00" } }
+  - { date: 2026-12-11, weekday: FRIDAY,    expectedMinutes: 480, expectedWindow: { start: "08:00", end: "17:00" } }
+  - { date: 2026-12-12, weekday: SATURDAY,  expectedMinutes: 0 }
+  - { date: 2026-12-13, weekday: SUNDAY,    expectedMinutes: 0 }
+
+attendance:
+  # Monday, 9h
+  - { date: 2026-12-07, start: "08:00", end: "12:00" }
+  - { date: 2026-12-07, start: "12:30", end: "17:30" }
+  # Tuesday, 9h
+  - { date: 2026-12-08, start: "08:00", end: "12:00" }
+  - { date: 2026-12-08, start: "12:30", end: "17:30" }
+  # Wednesday, 8h
+  - { date: 2026-12-09, start: "08:00", end: "12:00" }
+  - { date: 2026-12-09, start: "12:30", end: "16:30" }
+  # Thursday, 8h
+  - { date: 2026-12-10, start: "08:00", end: "12:00" }
+  - { date: 2026-12-10, start: "12:30", end: "16:30" }
+  # Friday, 8h
+  - { date: 2026-12-11, start: "08:00", end: "12:00" }
+  - { date: 2026-12-11, start: "12:30", end: "16:30" }
+  # Saturday, 4h
+  - { date: 2026-12-12, start: "09:00", end: "13:00" }
+  # Sunday: no work

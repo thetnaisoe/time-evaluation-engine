@@ -134,18 +134,28 @@ class TimeSetTest {
         assertEquals("[08:00-12:00, 13:00-24:00]", set("08:00-12:00", "13:00-24:00").toString());
     }
 
-    /** Test helper: set("08:00-12:00", "13:00-17:00"). Accepts "24:00" as the end of the day. */
+    // --- reading "HH:mm" times ---
+
+    @Test
+    void readsTimes() {
+        assertEquals(new Interval(480, 750), Interval.of("08:00", "12:30"));
+        assertEquals(new Interval(1320, 1440), Interval.of("22:00", "24:00")); // 24:00 = end of day
+        assertEquals(new Interval(480, 540), Interval.of("8:00", "9:00"));     // one-digit hour is fine
+    }
+
+    @Test
+    void rejectsBadTimes() {
+        assertThrows(IllegalArgumentException.class, () -> Interval.of("08:75", "09:00")); // minute > 59
+        assertThrows(IllegalArgumentException.class, () -> Interval.of("8", "9"));         // no minutes
+        assertThrows(IllegalArgumentException.class, () -> Interval.of(null, "09:00"));
+        assertThrows(IllegalArgumentException.class, () -> Interval.of("23:00", "25:00")); // after 24:00
+    }
+
+    /** Test helper: set("08:00-12:00", "13:00-17:00"). */
     private static TimeSet set(String... ranges) {
-        return new TimeSet(Arrays.stream(ranges).map(TimeSetTest::interval).toList());
-    }
-
-    private static Interval interval(String range) {
-        String[] parts = range.split("-");
-        return new Interval(minutes(parts[0]), minutes(parts[1]));
-    }
-
-    private static int minutes(String hhmm) {
-        String[] parts = hhmm.split(":");
-        return Integer.parseInt(parts[0]) * 60 + Integer.parseInt(parts[1]);
+        return new TimeSet(Arrays.stream(ranges)
+                .map(range -> range.split("-"))
+                .map(parts -> Interval.of(parts[0], parts[1]))
+                .toList());
     }
 }

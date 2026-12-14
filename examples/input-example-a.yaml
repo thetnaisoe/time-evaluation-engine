@@ -1,0 +1,33 @@
+# Spec scenario 5, Example A: Mon-Sun 10, 10, 8, 8, 6, 0, 0 hours = 42 hours.
+# Expected: 4h daily overtime and 0h weekly overtime remaining.
+#
+# days:       one entry per day. weekday is optional and checked against the date.
+#             holiday is optional (default false). expectedWindow is left out on days off.
+# attendance: the worked intervals. A day can have several; the gaps between them are not counted.
+# Times are HH:mm, e.g. "08:00" (the quotes are optional).
+
+days:
+  - { date: 2026-12-07, weekday: MONDAY,    expectedMinutes: 480, expectedWindow: { start: "08:00", end: "17:00" } }
+  - { date: 2026-12-08, weekday: TUESDAY,   expectedMinutes: 480, expectedWindow: { start: "08:00", end: "17:00" } }
+  - { date: 2026-12-09, weekday: WEDNESDAY, expectedMinutes: 480, expectedWindow: { start: "08:00", end: "17:00" } }
+  - { date: 2026-12-10, weekday: THURSDAY,  expectedMinutes: 480, expectedWindow: { start: "08:00", end: "17:00" } }
+  - { date: 2026-12-11, weekday: FRIDAY,    expectedMinutes: 480, expectedWindow: { start: "08:00", end: "17:00" } }
+  - { date: 2026-12-12, weekday: SATURDAY,  expectedMinutes: 0 }
+  - { date: 2026-12-13, weekday: SUNDAY,    expectedMinutes: 0 }
+
+attendance:
+  # Monday, 10h
+  - { date: 2026-12-07, start: "07:00", end: "12:00" }
+  - { date: 2026-12-07, start: "12:30", end: "17:30" }
+  # Tuesday, 10h
+  - { date: 2026-12-08, start: "07:00", end: "12:00" }
+  - { date: 2026-12-08, start: "12:30", end: "17:30" }
+  # Wednesday, 8h
+  - { date: 2026-12-09, start: "08:00", end: "12:00" }
+  - { date: 2026-12-09, start: "12:30", end: "16:30" }
+  # Thursday, 8h
+  - { date: 2026-12-10, start: "08:00", end: "12:00" }
+  - { date: 2026-12-10, start: "12:30", end: "16:30" }
+  # Friday, 6h
+  - { date: 2026-12-11, start: "08:00", end: "14:00" }
+  # Saturday and Sunday: no work
