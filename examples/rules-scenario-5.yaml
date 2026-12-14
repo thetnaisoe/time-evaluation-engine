@@ -1,0 +1,47 @@
+# Wage rules for scenario 5 of the spec: reconcile daily and weekly overtime. All values are minutes.
+#
+# The spec's configuration: daily overtime above 8 hours on Monday-Friday only, weekly overtime above 40 hours
+# including all seven days. Weekly overtime is reduced by the daily overtime already counted in the same week.
+# Daily overtime itself stays unchanged.
+#
+# Run it on input-example-a.yaml (expected: 4h daily, 0h weekly) or input-example-b.yaml (2h daily, 4h weekly).
+
+wages:
+  - name: ATTENDANCE
+    level: DAY
+    formula: duration(attendance)
+
+  # Daily overtime: above a fixed 8h (not the day's expected duration), Monday to Friday only.
+  - name: DAILY_OT
+    level: DAY
+    formula: onWeekdays(above(ATTENDANCE, 8h), MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY)
+
+  # The week's total attendance, Monday to Sunday.
+  - name: WEEK_ATTENDANCE
+    level: WEEK
+    formula: sum(ATTENDANCE)
+
+  # Weekly overtime before reconciliation: everything above 40h in the week.
+  - name: WEEK_OVER_40H
+    level: WEEK
+    formula: above(WEEK_ATTENDANCE, 40h)
+
+  # The daily overtime already counted in this week.
+  - name: WEEK_DAILY_OT
+    level: WEEK
+    formula: sum(DAILY_OT)
+
+  # Weekly overtime after reconciliation: what is left of WEEK_OVER_40H after offsetting the daily
+  # overtime, never below 0. Same as max(0, max(0, week total - 40h) - sum of daily overtime).
+  - name: WEEKLY_OT
+    level: WEEK
+    formula: above(WEEK_OVER_40H, WEEK_DAILY_OT)
+
+  # Monthly totals: daily overtime by its date, weekly overtime in the month of the week's Sunday.
+  - name: MONTH_DAILY_OT
+    level: MONTH
+    formula: sum(DAILY_OT)
+
+  - name: MONTH_WEEKLY_OT
+    level: MONTH
+    formula: sum(WEEKLY_OT)
