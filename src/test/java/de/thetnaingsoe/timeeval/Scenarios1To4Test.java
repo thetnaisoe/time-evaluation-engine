@@ -61,6 +61,34 @@ class Scenarios1To4Test {
         assertEquals(240, minutes("DAILY_OT", "2026-03-29"));
     }
 
+    // --- Scenario 3: attendance outside the expected window (08:00-17:00 on workdays) ---
+
+    @Test
+    void outsideWindowCountsWorkBeforeTheStart() {
+        assertEquals(60, minutes("OUTSIDE_WINDOW", "2026-03-25"));  // starts 07:00
+    }
+
+    @Test
+    void outsideWindowCountsWorkAfterTheEnd() {
+        assertEquals(120, minutes("OUTSIDE_WINDOW", "2026-03-26")); // ends 19:00
+    }
+
+    @Test
+    void outsideWindowCountsWorkBeforeAndAfter() {
+        assertEquals(180, minutes("OUTSIDE_WINDOW", "2026-03-27")); // 06:30-08:00 and 17:00-18:30
+    }
+
+    @Test
+    void outsideWindowIsZeroForWorkInsideTheWindow() {
+        assertEquals(0, minutes("OUTSIDE_WINDOW", "2026-03-23"));   // 08:00-17:00 exactly, with a gap
+    }
+
+    @Test
+    void outsideWindowOnADayWithoutAWindow() {
+        // Decision 1 in CLAUDE.md: no window on Sunday, so all 4h are outside it.
+        assertEquals(240, minutes("OUTSIDE_WINDOW", "2026-03-29"));
+    }
+
     /** The value of one wage on one day. */
     private static int minutes(String wage, String date) {
         return results.stream()

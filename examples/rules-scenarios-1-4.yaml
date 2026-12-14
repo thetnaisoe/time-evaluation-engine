@@ -15,3 +15,10 @@ wages:
   - name: DAILY_OT
     level: DAY
     formula: above(ATTENDANCE, expectedDuration)
+
+  # Scenario 3: attendance outside the expected working window (before its start or after its end).
+  # outside() is every minute of the day that is not in the window; intersect() keeps the worked ones.
+  # On a day without a window (weekend, holiday) all work is outside it.
+  - name: OUTSIDE_WINDOW
+    level: DAY
+    formula: duration(intersect(attendance, outside(expectedWindow)))
