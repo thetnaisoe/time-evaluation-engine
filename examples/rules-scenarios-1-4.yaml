@@ -22,3 +22,13 @@ wages:
   - name: OUTSIDE_WINDOW
     level: DAY
     formula: duration(intersect(attendance, outside(expectedWindow)))
+
+  # Scenario 4: Sunday work and public holiday work are separate wages.
+  # If a day is both a Sunday and a holiday, only HOLIDAY_WORK counts: notHoliday() makes SUNDAY_WORK 0 on holidays.
+  - name: HOLIDAY_WORK
+    level: DAY
+    formula: onHoliday(ATTENDANCE)
+
+  - name: SUNDAY_WORK
+    level: DAY
+    formula: notHoliday(onWeekdays(ATTENDANCE, SUNDAY))

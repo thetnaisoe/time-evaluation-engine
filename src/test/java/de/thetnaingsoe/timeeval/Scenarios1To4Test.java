@@ -89,6 +89,34 @@ class Scenarios1To4Test {
         assertEquals(240, minutes("OUTSIDE_WINDOW", "2026-03-29"));
     }
 
+    // --- Scenario 4: Sunday work and holiday work ---
+
+    @Test
+    void sundayThatIsNotAHoliday() {
+        assertEquals(240, minutes("SUNDAY_WORK", "2026-03-29"));
+        assertEquals(0, minutes("HOLIDAY_WORK", "2026-03-29"));
+    }
+
+    @Test
+    void holidayThatIsNotASunday() {
+        // Good Friday
+        assertEquals(180, minutes("HOLIDAY_WORK", "2026-04-03"));
+        assertEquals(0, minutes("SUNDAY_WORK", "2026-04-03"));
+    }
+
+    @Test
+    void sundayThatIsAHolidayGivesOnlyHolidayWork() {
+        // Easter Sunday: both a Sunday and a holiday, so only HOLIDAY_WORK counts
+        assertEquals(360, minutes("HOLIDAY_WORK", "2026-04-05"));
+        assertEquals(0, minutes("SUNDAY_WORK", "2026-04-05"));
+    }
+
+    @Test
+    void normalWorkdayGivesNeither() {
+        assertEquals(0, minutes("SUNDAY_WORK", "2026-03-23"));
+        assertEquals(0, minutes("HOLIDAY_WORK", "2026-03-23"));
+    }
+
     /** The value of one wage on one day. */
     private static int minutes(String wage, String date) {
         return results.stream()
